@@ -1,150 +1,190 @@
+import java.util.*;
 class bst
-    {  
-          static  class Node 
-              {
-                  int data;
-                  Node left;
-                  Node right;
-                   Node( int data)
-                  {
-                      this.data=data;
-                      this.right=null;
-                      this.left=null;
-                  }
-              }
-        public static   Node buildBst(Node root ,int val)
+    {
+// Create a node.
+         static class Node
+         {
+           int data;
+           Node left;
+           Node right;
+             Node(int data)
+             {
+                 this.data=data;
+                 this.left=null;
+                 this.right=null;
+             }
+             }
+//  build a tree.
+        public static Node buildTree(Node root, int value)
         {
-               /* Step 1:- Search.
-                  Step 2:- delete. */
             if(root==null)
             {
-                return root= new Node(val);
+                return  root= new  Node(value);
             }
-
-            if(root.data>val)
+            if(root.data>value)
             {
-                root.left=buildBst(root.left,  val);
+                root.left=buildTree(root.left,value);
             }
             else
             {
-                root.right=buildBst(root.right, val);
+                root.right=buildTree(root.right,value);
             }
             return root;
         }
-// --------------------Inorder tree.-----
-        public static void inOrder(Node root)
+// InOrder
+        public static  void inOrder(Node root)
         {
-            if(root== null)
+            if(root==null)
             {
-                return ;
+                return;
             }
             inOrder(root.left);
             System.out.print(root.data+" ");
             inOrder(root.right);
         }
-//---------------- Search treeee----------
-        public static  boolean search(Node  root, int key)
+// Search Element;
+        public static boolean  searchTree(Node root, int key)
         {
-          if( root==null)
+            if(root==null)
             {
-             return false;
+                return false;
             }
-           if(root.data>key)
+               
+            if(root.data==key)
            {
-               return search(root.left, key);
-           }
+                    return true;
+            }
+             else if(root.data>key)
+            {
+                return searchTree(root.left, key);
+            }
+        
+            else
+            {
+                return searchTree(root.right, key);
+            }
+        }
+// Delete Node.
+        public static Node deleteNode(Node root, int key)
+        {
+            // 1->Search Node.
+            // 2->Delete Node.
+            if(root==null)
+            {
+                return null;
+            }
+            // Search.
+            if(root.data>key)
+            {
+                root.left=deleteNode(root.left, key);
+            }
             else if(root.data<key)
             {
-                return search(root.right, key);
+                root.right= deleteNode(root.right, key);
             }
             else
             {
-                return true;
-            }
-        }
-// Delete node value.
-        public static Node deleteNode(Node root, int key)
-        { 
-          
-          if(root.data>key)
-          {
-               root.left= deleteNode(root.left, key);
-          }
-         else if(root.data<key)
-         {
-             root.right = deleteNode(root.right, key);
-         }
-        else
-          {
-              // case 1:- leave Node
-              if(root.left==null && root.right==null)
-              {
-                  return null;
-              }
-              // Case 2:- Single Node.
-               if(root.right==null)
-               {
-                   return root.left;
-               }
-              else if(root.left==null)
-              {
-                  return root.right;
-              }
-              /* case 3:- Multiple  Nodes.  
-                          find Inorder Successor.
-                           copy than delete.
-               */
-              Node IS = inorderSuccessor(root.right);
-              root.data= IS.data;
-              root.right=deleteNode(root.right, IS.data);
-           }
-            return root;
-        }
-        
-        public static  Node  inorderSuccessor(Node root)
-        {
-            while(root.left!=null)
+                // Value is find.
+                // 1:- Leave Node.
+                if(root.left==null && root.right==null)
                 {
-                    root = root.left;
+                    return null;
                 }
+                //  2:-Single child.
+                 if(root.left==null)
+                 {
+                   return  root.right;
+                 }
+                else if(root.right==null)
+                {
+                    return root.left;
+                }
+ 
+                // Multile Nodes.
+                Node is= inOrderSucessor(root.right);
+                root.data= is.data;
+                root.right=deleteNode(root.right, is.data);
+             }
+            return  root;
+        }
+        public static Node inOrderSucessor(Node root)
+        {
+             while(root.left!=null)
+                 {
+                     root =root.left;
+                 }
             return root;
         }
-//------------------ Print in range----------------------
-        public static void printInrange(Node root , int k1, int k2)
+// Print in range.
+        public static void printInrange(Node root, int key1, int key2)
         {
-           if(root==null)
-           {
-               return;
-           }
-            if(root.data>=k1 && root.data<=k2)
+            if(root==null)
             {
-              printInrange(root.left, k1, k2);
-                System.out.print(root.data+" ");
-              printInrange(root.right, k1,k2);
+                return;
             }
-            else if(root.data<k1)
+            if(root.data>=key1 && root.data<=key2)
             {
-             printInrange(root.left, k1, k2);   
+               printInrange(root.left, key1, key2);
+               System.out.print(root.data+" ");
+               printInrange(root.right,key1, key2);
             }
-            else
+             else if(root.data>key1)
+             {
+                 printInrange(root.left, key1, key2); 
+             }
+             else
+             {
+                 printInrange(root.right, key1, key2);
+             }
+        }
+
+// Root to leaf Node.
+        public static void printpath(ArrayList<Integer> path)
+        {
+         for(int i=0;i<path.size();i++)
+             {
+                 System.out.print(path.get(i)+"->");
+             }
+            System.out.println("Null");
+        }
+        public static void rootToleaf(Node  root, ArrayList<Integer>path)
+        {
+            if(root==null)
             {
-                printInrange(root.right,k1, k2);
+                return;
             }
+            path.add(root.data);
+            if(root.left==null && root.right==null)
+            {
+                printpath(path);
+            }
+            
+            rootToleaf(root.left,path);
+            rootToleaf(root.right, path);
+            path.remove(path.size()-1);
             
         }
         public static void main(String args[])
         {
-            int values[]={8,5,3,1,4,6,10,11,14};
-            Node root=null;
+             // int values[]={8,5,3,1,4,6,10,11,14};
+                int values[]={8,5,3,6,10,11,14};
+             Node root=null;
             for(int i=0;i<values.length;i++)
                 {
-                    root = buildBst(root, values[i]);
+                    root=buildTree(root, values[i]);
                 }
             inOrder(root);
-            System.out.println();
-            root= deleteNode(root, 4);
-            inOrder(root);
-            System.out.println();
-            printInrange(root, 5, 12);
-        } 
+            // System.out.println();
+            // System.out.println(searchTree(root, 4));
+            // System.out.println();
+            // deleteNode( root, 5);
+            // inOrder(root);
+            // System.out.println();
+            // printInrange(root,5, 12);
+             System.out.println();
+            rootToleaf(root, new ArrayList<>());
+            
+            
+            
+        }
     }
